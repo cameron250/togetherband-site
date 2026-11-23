@@ -622,7 +622,11 @@
   const isCard = p => p.packaging.insertStyle === 'card';
   const insertHeading = p => p.packaging.backHeading ? esc(p.packaging.backHeading).replace(/\n/g, '<br>') : esc(p.edition.name) + ' ×<br>#TOGETHERBAND';
   const insertUrl = p => (p.packaging.insertQrUrl || '').trim() || p.edition.url;
+  // A partner's own finished card design (images of the printed front and back) replaces the template card.
+  const insertImg = (p, side) => ((p.packaging.insertImages || {})[side] || '').trim();
+  const cardImg = (src, side) => `<div class="icard icard-photo"><img src="${esc(src)}" alt="Card insert, ${side}" loading="eager"></div>`;
   function cardFront(p) {
+    if (insertImg(p, 'front')) return cardImg(insertImg(p, 'front'), 'front');
     const L = look(p);
     return `<div class="icard icard-front"><div class="icard-in"><div class="icard-h">${insertHeading(p)}</div>${insertCopy(p).split(/\n\s*\n/).map(t => `<p class="icard-copy">${esc(t.trim())}</p>`).join('')}</div>` +
       `<div class="icard-foot" style="background:${L.sleeve}"></div></div>`;
@@ -630,6 +634,7 @@
   // Caption printed under the card's QR code: a short label, or the link without its scheme.
   const insertQrCaption = p => (p.packaging.insertQrLabel || '').trim() || insertUrl(p).replace(/^https?:\/\/(www\.)?/, '');
   function cardBack(p) {
+    if (insertImg(p, 'back')) return cardImg(insertImg(p, 'back'), 'back');
     const u = insertUrl(p);
     return `<div class="icard icard-back"><div class="icard-qr">${qrSVG(u, '#141414')}<div class="icard-url">${esc(insertQrCaption(p))}</div></div></div>`;
   }
