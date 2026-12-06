@@ -75,7 +75,7 @@
     const mix = mixPattern(brights, ['square', 'cylinder'], true, 20251, 48);
     for (let i = 3; i < mix.length; i += 4) mix[i] = { s: 'round', c: 'natural' };
     return [newCollection({
-      name: 'Amazonia Açaí Range', subtitle: 'Sataré-Mawé',
+      name: 'Amazônia Açaí Range', subtitle: 'Sateré-Mawé',
       classics: true,
       variants: classicVariants().concat([
         newVariant({ name: 'Multicolour', code: 'ACAI-MIX', note: 'Both sizes have natural coloured round seeds', pattern: mix })
@@ -101,7 +101,10 @@
 
   // The range was renamed: a saved collection still called "Açaí range" takes the new name and subtitle.
   function rename(c) {
-    if (/^a[cç]a[ií] range$/i.test((c.name || '').trim()) && !c.subtitle) { c.name = 'Amazonia Açaí Range'; c.subtitle = 'Sataré-Mawé'; }
+    if (/^a[cç]a[ií] range$/i.test((c.name || '').trim()) && !c.subtitle) { c.name = 'Amazônia Açaí Range'; c.subtitle = 'Sateré-Mawé'; }
+    // Spelling corrections: Amazônia (as on togetherband.org) and Sateré-Mawé.
+    if (c.name === 'Amazonia Açaí Range') c.name = 'Amazônia Açaí Range';
+    if (c.subtitle === 'Sataré-Mawé') c.subtitle = 'Sateré-Mawé';
     return c;
   }
 
