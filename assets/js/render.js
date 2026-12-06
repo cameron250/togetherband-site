@@ -656,6 +656,79 @@
     return `<div class="qrc" style="background:${sc}"><div class="qrc-in">${qrSVG(p.edition.url, '#141414')}<div class="qrc-cap">SCAN TO JOIN THE CAMPAIGN · ${esc(p.edition.url.toUpperCase())}</div></div></div>`;
   }
 
+  // ---------- product design sheets ----------
+  /* One A4-landscape spec sheet per band variant: what the band is made of and in which colours,
+     how it is packed, and a space for the client to sign the design off. Sized in cqw
+     (1cqw = 1% of the sheet width) so it prints one sheet per page. */
+  function cordName(v, p) {
+    if (colourName(v)) return colourName(v);
+    const c = String(v.rope || '').toLowerCase();
+    if (c === String(p.brand.primary).toLowerCase()) return 'Brand colour';
+    const g = SDGS.find(s => s.color.toLowerCase() === c);
+    if (g) return `Goal ${g.n} colour`;
+    return c === '#2b2d31' ? 'Black' : 'Custom colour';
+  }
+  const rgbTxt = c => 'RGB ' + hexToRgb(c).join(' · ');
+  const chip = c => `<i class="ds-chip" style="background:${c}"></i>`;
+  const colourCell = (c, name) => `<span class="ds-col">${chip(c)}<span><b>${esc(name)}</b><br>${esc(String(c).toUpperCase())} · ${rgbTxt(c)}</span></span>`;
+  function designRef(p, i) {
+    const code = String(p.edition.name || p.partner || 'TB').toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 14) || 'TB';
+    return `${code}-${String(i + 1).padStart(2, '0')}`;
+  }
+  function claspColour(v) {
+    if (v.finish === 'metallic') return { c: v.metal || '#2457C5', name: 'Metallic finish' };
+    if (v.finish === 'painted') return { c: v.paint || v.rope || '#C41A2E', name: v.paint ? 'Lacquer colour' : 'Lacquered to match the cord' };
+    return null;
+  }
+  function designSheet(p, v, i, n) {
+    const A = p.brand.deckAccent || p.brand.primary || '#C41A2E';
+    const g = sdg(p.edition.sdg);
+    const st = STYLES[v.style] || STYLES.classic;
+    const heart = v.style === 'heart';
+    const fin = v.finish === 'polished' || v.finish === 'gold' ? '' : shortFinish(v) + ' ';
+    const title = `${st.label} ${fin}${p.edition.name || p.partner}`;
+    const pr = p.pricing, cur = pr.currency;
+    const o = activeOption(p);
+    const L = look(p);
+    const art = o && o.art && o.art !== 'logo' ? ((p.artworks || []).find(a => a.id === o.art) || {}).name : null;
+    const cc = claspColour(v);
+    const minTier = (pr.tiers || []).slice().sort((a, b) => a.units - b.units)[0];
+    const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    const row = (k, val) => `<div class="ds-r"><dt>${k}</dt><dd>${val}</dd></div>`;
+    const insert = !p.packaging.insert ? 'None' : isCard(p) ? 'Single card, printed front and back' : 'Concertina booklet';
+
+    const product = row('Style', `<b>${esc(st.label)}</b><br>${esc(st.desc)}`) +
+      row('Cord', colourCell(v.rope || '#C41A2E', cordName(v, p)) + `<br><span class="ds-sm">${v.style === 'braided' ? 'Braided ' : ''}Parley Ocean Plastic® ${v.style === 'classic' || v.style === 'braided' ? 'rope' : 'cord'}</span>`) +
+      row(heart ? 'Charm' : 'Clasp', `<b>${esc(finishTitle(v))}</b> Humanium Metal${heart ? ' heart' : ''}` +
+        (cc ? `<br>${colourCell(cc.c, cc.name)}` : '') + `<br><span class="ds-sm">Recycled illegal firearm metal</span>`) +
+      row('Edition', `<b>${esc(p.edition.name || p.partner)}</b>` + (hasGoal(p) ? `<br><span class="ds-goal"><i style="background:${g.color}">${g.n}</i>Supporting Goal ${g.n}: ${esc(g.name)}</span>` : '')) +
+      row('Origin', esc(p.edition.madeIn || '')) +
+      row('Price', `${money(pr.prices[v.style], cur, 2)} per band` + (Number(pr.packaging) ? ` + ${money(pr.packaging, cur, 2)} bespoke packaging` : '') +
+        (minTier ? `<br><span class="ds-sm">Volume discounts from ${num(minTier.units)} units · ${esc(pr.donationPct)}% donated to ${esc(pr.beneficiary)}</span>` : ''));
+
+    const pack = row('Gift box', p.packaging.box === 'black' ? 'Black, embossed #TOGETHERBAND' : 'White, embossed #TOGETHERBAND') +
+      row('Bellyband', colourCell(L.sleeve, o ? (o.label || 'Selected option') : ({ sdg: 'Goal colour', custom: 'Custom colour' }[p.packaging.sleeve] || 'Brand colour')) +
+        `<br><span class="ds-sm">${art ? `Artwork: ${esc(art)}` : 'Partner logo'}${L.ink ? ` in ${esc(String(L.ink).toUpperCase())}` : ''}</span>`) +
+      row('Box side', esc(sideLabel(p, v))) +
+      row('Insert', insert + (p.packaging.qrCard ? '<br>QR code card' : '')) +
+      row('Link', esc(p.packaging.insertQrUrl || p.edition.url || ''));
+
+    return `<div class="ds" style="--acc:${A}"><div class="ds-in">` +
+      `<header class="ds-head"><div class="ds-brand"><span class="ds-tb">${tbLogo({ bottletop: false })}</span><span class="ds-x">×</span>` +
+      `<div class="ds-plogo">${partnerLogo(p, { tone: 'original', scale: 100, maxH: 90, fallbackColor: p.brand.primary })}</div></div>` +
+      `<div class="ds-meta"><b>Product design sheet</b><span>Ref ${designRef(p, i)} · Design ${i + 1} of ${n} · ${date}</span></div></header>` +
+      `<h2 class="ds-title"><b style="color:${A}">${esc(title.toUpperCase())}</b> #TOGETHERBAND</h2>` +
+      `<div class="ds-body">` +
+      `<div class="ds-photo">${bandSVG(v)}</div>` +
+      `<section class="ds-col-sec"><h3>Product</h3><dl class="ds-spec">${product}</dl></section>` +
+      `<section class="ds-col-sec"><h3>Packaging</h3><div class="ds-pk"><div>${packFace(p, 'front')}<span>Front</span></div><div>${packFace(p, 'back')}<span>Back</span></div></div><dl class="ds-spec">${pack}</dl></section>` +
+      `</div>` +
+      `<div class="ds-low"><div class="ds-notes"><h3>Notes</h3><p>${esc((v.notes || '').trim()).replace(/\n/g, '<br>')}</p></div>` +
+      `<div class="ds-sign"><h3>Design approved for ${esc(p.partner)}</h3><div class="ds-lines"><span>Name</span><span>Signature</span><span>Date</span></div></div></div>` +
+      `<footer class="ds-foot"><span>#TOGETHERBAND by BOTTLETOP · togetherband.org</span><span>Colours are shown as a guide. Cord and clasp colours are matched to a physical sample before production.</span></footer>` +
+      `</div></div>`;
+  }
+
   // ---------- costs ----------
   function styleOrder(p) {
     const seen = [];
@@ -856,6 +929,6 @@
   TB.render = {
     esc, mix, shade, tint, onColor, luma, sdg, money, num, sleeveColor,
     tbLogo, partnerLogo, qrSVG, hasGoal, printArtwork, reverseTexts, sideLabel, bellybandFlat, dieline, variantFinish: v => finishTitle(v), look, activeOption, optionCard, tintURL, fitText, bandSVG, bandDrawing, hydrateBands, photoSpec, variantName, packFace, box3D,
-    insertFront, insertBack, isCard, qrCard, costRows, costTable, quote, slides, hexToRgb, rgbToHex
+    insertFront, insertBack, isCard, qrCard, costRows, costTable, quote, slides, hexToRgb, rgbToHex, designSheet, designRef
   };
 })(window);

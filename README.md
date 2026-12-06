@@ -21,6 +21,10 @@ python3 -m http.server 8000   # then visit http://localhost:8000
   Clasps: polished and gold are photographed; painted (Humanium Metal lacquered to match
   the cord), rose gold, onyx, rainbow and metallic are
   tinted from the polished photo. Braided uses the Classic photo until a braided shot is added.
+- **Product designs**: one A4 landscape design sheet per band variant: band photo, cord and
+  clasp colours (hex and RGB), materials, Goal, price, packaging (box, bellyband, side-panel label,
+  insert), optional notes, and lines for the client to sign the design off. Export each sheet as a
+  PNG, or Print / save PDF for one sheet per page.
 - **Costs & impact**: volume tiers, packaging cost, donation % and per-band impact
   (trees, CO₂, meals), plus a quick quote for any quantity.
 - **Presentation**: the standard partner deck (mission, impact, materials, product
