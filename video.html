@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Togetherband Video Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;600;700&family=Work+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Josefin+Sans:wght@400;600&family=Playfair+Display:ital,wght@0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/css/studio.css">
+<link rel="stylesheet" href="assets/css/video.css">
+</head>
+<body class="vs">
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-tb" id="brandMark"></span>
+    <span class="brand-sub">Video Studio</span>
+  </div>
+  <div class="proj">
+    <label for="projName" class="sr">Project name</label>
+    <input id="projName" type="text" autocomplete="off" class="vs-name">
+    <button class="btn btn-ghost" id="undoBtn" type="button" title="Undo (Ctrl+Z)">Undo</button>
+    <button class="btn btn-ghost" id="redoBtn" type="button" title="Redo (Ctrl+Shift+Z)">Redo</button>
+    <button class="btn btn-ghost" id="newProjBtn" type="button">New project</button>
+    <a class="btn btn-ghost" href="index.html">B2B Studio</a>
+    <button class="btn btn-primary" id="exportBtn" type="button">Export video</button>
+  </div>
+</header>
+
+<main class="vs-main">
+  <!-- media bin -->
+  <aside class="vs-bin" id="bin" aria-label="Media">
+    <div class="vs-tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-bin="mine">Your media</button>
+      <button type="button" role="tab" aria-selected="false" data-bin="library">Studio photos</button>
+    </div>
+    <div class="vs-bin-body" id="binMine">
+      <label class="vs-drop" id="dropZone" tabindex="0">
+        <input type="file" id="fileIn" multiple accept="video/*,image/*,audio/*" class="sr">
+        <b>Import media</b>
+        <span>Video, photos or music. Drop files here or click to choose.</span>
+      </label>
+      <ul class="vs-media" id="mediaList"></ul>
+    </div>
+    <div class="vs-bin-body" id="binLibrary" hidden>
+      <p class="hint">Photography from the partner decks. Double-click or drag onto the timeline.</p>
+      <ul class="vs-media vs-media-grid" id="libList"></ul>
+    </div>
+  </aside>
+
+  <!-- preview -->
+  <section class="vs-preview" aria-label="Preview">
+    <div class="vs-screen" id="screen">
+      <canvas id="canvas" width="1280" height="720"></canvas>
+      <div class="vs-empty" id="emptyMsg">Import a clip or photo, then double-click it to add it to the timeline.</div>
+    </div>
+    <div class="vs-transport">
+      <button class="btn btn-ghost vs-ic" id="toStart" type="button" aria-label="Go to start" title="Go to start (Home)">⏮</button>
+      <button class="btn btn-ghost vs-ic" id="stepBack" type="button" aria-label="Previous frame" title="Previous frame (←)">◀︎|</button>
+      <button class="btn btn-primary vs-play" id="playBtn" type="button" aria-label="Play" title="Play / pause (Space)">▶</button>
+      <button class="btn btn-ghost vs-ic" id="stepFwd" type="button" aria-label="Next frame" title="Next frame (→)">|▶︎</button>
+      <button class="btn btn-ghost vs-ic" id="toEnd" type="button" aria-label="Go to end" title="Go to end (End)">⏭</button>
+      <span class="vs-time" id="timeLbl">00:00.00 / 00:00.00</span>
+      <label class="vs-loop"><input type="checkbox" id="loopChk"> Loop</label>
+      <button class="btn btn-ghost btn-small" id="fullBtn" type="button">Full screen</button>
+    </div>
+  </section>
+
+  <!-- inspector -->
+  <aside class="vs-insp editor" id="inspector" aria-label="Properties"></aside>
+
+  <!-- timeline -->
+  <section class="vs-tl" aria-label="Timeline">
+    <div class="vs-tl-bar">
+      <button class="btn btn-small" id="addTextBtn" type="button" title="Add text at playhead (T)">+ Text</button>
+      <button class="btn btn-small" id="splitBtn" type="button" title="Split at playhead (S)">Split</button>
+      <button class="btn btn-small" id="dupBtn" type="button" title="Duplicate (D)">Duplicate</button>
+      <button class="btn btn-small btn-ghost" id="delBtn" type="button" title="Delete (Del)">Delete</button>
+      <span class="vs-sp"></span>
+      <label class="vs-loop"><input type="checkbox" id="snapChk" checked> Snap</label>
+      <label class="vs-zoom">Zoom <input type="range" id="zoomIn" min="8" max="240" value="60"></label>
+    </div>
+    <div class="vs-tl-wrap">
+      <div class="vs-tl-heads">
+        <div class="vs-ruler-head"></div>
+        <div class="vs-head">Text</div>
+        <div class="vs-head vs-head-v">Video</div>
+        <div class="vs-head">Music</div>
+      </div>
+      <div class="vs-tl-scroll" id="tlScroll">
+        <div class="vs-tl-inner" id="tlInner">
+          <div class="vs-ruler" id="ruler"></div>
+          <div class="vs-track" id="trackText" data-track="text"></div>
+          <div class="vs-track vs-track-v" id="trackVideo" data-track="video"></div>
+          <div class="vs-track" id="trackAudio" data-track="audio"></div>
+          <div class="vs-playhead" id="playhead"><span></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="hint vs-keys">Space play · S split · T add text · D duplicate · Del delete · ←/→ frame (Shift: 1 s) · Ctrl+Z undo. Drag clips to reorder; drag edges to trim.</p>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><h2 id="modalTitle"></h2><button class="btn btn-ghost" id="modalClose" type="button">Close</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/render.js"></script>
+<script src="assets/js/video.js"></script>
+</body>
+</html>

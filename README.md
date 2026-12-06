@@ -30,6 +30,28 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 Projects are saved in the browser. Use **Save / load file** to share a project with a
 colleague as a JSON file. The LITGIRLS and Unlock Futures decks are included as sample projects.
 
+## Video Studio
+
+`video.html` is a small video editor for partner promos and social clips, running entirely
+in the browser (nothing is uploaded).
+
+- **Media**: import video, photos and music (file picker, drag-and-drop or paste), or use the
+  studio photography and band cutouts under *Studio photos*.
+- **Timeline**: one video track (clips and photos play in order), a text track and a music track.
+  Drag clips to reorder, drag their edges to trim, split at the playhead, duplicate, undo/redo.
+  Edges snap to the playhead and to other clips.
+- **Per clip**: trim, volume, framing (fill, fit, or fit on a blurred copy for vertical footage),
+  slow zoom on photos, crossfade or fade-in transitions, fade to black.
+- **Text**: titles, lower thirds (name plus role) and captions, with font, size, colour and position.
+- **Project**: 16:9, 9:16, 1:1 or 4:5 at 720p/1080p; a logo watermark; and *Partner brand*, which takes
+  the colour (and uploaded logo) of a B2B Studio project.
+- **Export** records the edit in real time to MP4 (H.264, where the browser can record it) or WebM.
+  Keep the tab in front while it records.
+
+Imported files are kept in the browser's IndexedDB and the edit in localStorage, so a project
+survives a reload on the same computer. Shortcuts: Space play, S split, T text, D duplicate,
+Delete, ←/→ frame (Shift: 1 s), Ctrl/⌘+Z undo.
+
 ## Files
 
 - `index.html` – studio shell and editor
@@ -40,3 +62,4 @@ colleague as a JSON file. The LITGIRLS and Unlock Futures decks are included as 
 - `assets/img/` – photography from the existing partner decks
 - `assets/img/bands/` – product cutouts plus masks (red = cord, green = clasp) used for recolouring
 - `tools/build_band_masks.py` – how the cutouts and masks were made
+- `video.html`, `assets/js/video.js`, `assets/css/video.css` – the Video Studio
