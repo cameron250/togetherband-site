@@ -41,25 +41,25 @@
     }
     return out;
   }
-  /* Açaí bands are stretch bands. togetherband.org lists Small 4.7 cm, Medium 5.2 cm and Large 5.7 cm
-     inside diameters; each new size covers two of those. fits = the range it covers, d = the inside
-     diameter it is strung at (sets the seed count and drawing). */
+  /* Açaí bands are stretch bands, made in Small and Medium (togetherband.org inside diameters:
+     Small 4.7 cm, Medium 5.2 cm). A size may also carry fits: [min, max] for a range it covers,
+     with d the inside diameter it is strung at (sets the seed count and drawing). */
   const defaultSizes = () => [
-    { id: 'sm', label: 'Small–Medium', d: 4.95, fits: [4.7, 5.2] },
-    { id: 'ml', label: 'Medium–Large', d: 5.45, fits: [5.2, 5.7] }
+    { id: 's', label: 'Small', d: 4.7 },
+    { id: 'm', label: 'Medium', d: 5.2 }
   ];
-  // Collections saved with the earlier Small 4.7 / Large 5.7 sizes move to the two new sizes.
+  // Collections saved with earlier default sizes (Small/Large, then Small–Medium/Medium–Large) move to Small and Medium.
   function migrate(c) {
     const ids = (c.sizes || []).map(s => s.id + ':' + s.d).join(',');
-    if (ids !== 's:4.7,l:5.7') return c;
-    const map = { s: 'sm', l: 'ml' };
+    if (ids !== 's:4.7,l:5.7' && ids !== 'sm:4.95,ml:5.45') return c;
+    const map = { s: 's', l: 'm', sm: 's', ml: 'm' };
     c.sizes = defaultSizes();
     (c.variants || []).forEach(v => { v.sizes = (v.sizes || []).map(id => map[id] || id); });
     return c;
   }
   const fitsTxt = s => s.fits && s.fits.length === 2 ? `${s.fits[0]}–${s.fits[1]}` : String(s.d);
   function newVariant(o) {
-    return Object.assign({ id: uid(), name: 'New variant', code: '', note: '', metal: true, sizes: ['sm', 'ml'], pattern: [{ s: 'round', c: 'natural' }] }, o || {});
+    return Object.assign({ id: uid(), name: 'New variant', code: '', note: '', metal: true, sizes: ['s', 'm'], pattern: [{ s: 'round', c: 'natural' }] }, o || {});
   }
   function newCollection(o) {
     return Object.assign({
