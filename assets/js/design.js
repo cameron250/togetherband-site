@@ -76,12 +76,27 @@
     for (let i = 3; i < mix.length; i += 4) mix[i] = { s: 'round', c: 'natural' };
     return [newCollection({
       name: 'Açaí range',
-      variants: [
-        newVariant({ name: 'Black', code: 'ACAI-BLK', pattern: [{ s: 'round', c: 'black' }] }),
-        newVariant({ name: 'Natural', code: 'ACAI-NAT', pattern: [{ s: 'round', c: 'natural' }] }),
+      classics: true,
+      variants: classicVariants().concat([
         newVariant({ name: 'Multicolour', code: 'ACAI-MIX', note: 'Both sizes have natural coloured round seeds', pattern: mix })
-      ]
+      ])
     })];
+  }
+  /* Classic Açaí #TOGETHERBANDs: round seeds in one colour with the Humanium Metal bead.
+     The numbered seed colours follow the UN Goal numbers (13 green, 17 blue, 4 red, 8 bordeaux). */
+  const CLASSICS = [['Black', 'BLK', 'black'], ['Natural', 'NAT', 'natural'], ['Goal 13 Green', 'G13', 'c13'],
+    ['Goal 17 Blue', 'G17', 'c17'], ['Goal 4 Red', 'G04', 'c4'], ['Goal 8 Bordeaux', 'G08', 'c8']];
+  const classicVariants = () => CLASSICS.map(([n, code, c]) => newVariant({ name: 'Classic ' + n, code: 'ACAI-CL-' + code, pattern: [{ s: 'round', c }] }));
+  // Add the Classic set to a saved Açaí range once; the earlier plain Black and Natural become Classic Black and Natural.
+  function addClassics(c) {
+    if (c.classics || !/a[cç]a[ií]/i.test(c.name || '')) return c;
+    c.classics = true;
+    const plain = { 'ACAI-BLK': 'black', 'ACAI-NAT': 'natural' };
+    c.variants = c.variants.filter(v => !(plain[v.code] && (v.pattern || []).length === 1 && v.pattern[0].c === plain[v.code] && v.pattern[0].s === 'round'));
+    const have = new Set(c.variants.map(v => v.code));
+    c.variants = classicVariants().filter(v => !have.has(v.code)).concat(c.variants);
+    c.active = 0;
+    return c;
   }
 
   // ---------- state ----------
@@ -93,7 +108,7 @@
     try {
       const d = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (d && Array.isArray(d.cols) && d.cols.length) {
-        const list = d.cols.map(c => migrate(newCollection(c)));
+        const list = d.cols.map(c => addClassics(migrate(newCollection(c))));
         const i = list.findIndex(c => c.id === d.current);
         if (i > 0) list.unshift(list.splice(i, 1)[0]);
         return list;
@@ -190,6 +205,8 @@
     const col = colour(c, id);
     return `<i class="dot ${cls || ''}${id === 'natural' ? ' dot-nat' : ''}" style="background:${col.hex}"></i>`;
   };
+  // "colour 13", "black", "metal": how a seed colour reads in a sentence.
+  const seedWord = (c, id) => { if (id === 'metal') return 'metal'; const n = colour(c, id).name; return /^\d+$/.test(n) ? 'colour ' + n : n.toLowerCase(); };
   const cm = n => (Math.round(Number(n) * 100) / 100) + ' CM';
 
   /* The spec sheet: A4 landscape, laid out like the Açaí range artwork. */
@@ -218,14 +235,14 @@
       const order = k => { const [cid, sk] = k.split('|'); return cid === 'metal' && sk === 'bead' ? -1 : (c.colours.findIndex(x => x.id === cid) + 1 || 999) * 10 + Object.keys(c.shapes).indexOf(sk); };
       const chips = Object.entries(g).sort((x, y) => order(x[0]) - order(y[0])).map(([k, n]) => {
         const [cid, sk] = k.split('|');
-        return `<span class="cnt">${dot(c, cid, 'dot-s')}<b>${n}</b>${sk === 'bead' ? 'metal bead' : esc((cid === 'metal' ? 'Metal' : colour(c, cid).name) + ' ' + shape(c, sk).label.toLowerCase())}</span>`;
+        return `<span class="cnt">${dot(c, cid, 'dot-s')}<b>${n}</b>${sk === 'bead' ? 'metal bead' : esc(seedWord(c, cid) + ' ' + shape(c, sk).label.toLowerCase())}</span>`;
       }).join('');
       return `<div class="cnt-row"><div class="cnt-h">${esc(s.label.toUpperCase())} <span>${items.length} pieces</span></div><div class="cnt-l">${chips}</div></div>`;
     }).join('');
     const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     return `<div class="dsh"><div class="dsh-in">` +
       `<header class="dsh-head"><div class="dsh-brand"><img src="${IMG}togetherband-sdg-logo.png" alt="#TOGETHERBAND"><span>${esc((c.name || '').toUpperCase())}</span></div>` +
-      `<div class="dsh-meta"><b>${esc((v.name || '').toUpperCase())}</b><span>${v.code ? 'Ref ' + esc(v.code) + ' · ' : ''}Variant ${i + 1} of ${c.variants.length} · ${date}</span></div></header>` +
+      `<div class="dsh-meta"><b>${esc((v.name || '').toUpperCase())}</b><span>${v.code ? 'Ref ' + esc(v.code) + ' · ' : ''}${date}</span></div></header>` +
       `<div class="dsh-body"><div class="dsh-side">` +
       `<section class="box"><h3>SEED SHAPE:</h3><div class="box-in sh-list sh-n${shapesShown.length}">${shapeBox || '<p class="dsh-empty">No seeds yet</p>'}</div></section>` +
       `<section class="box"><h3>SEED COLOURS:</h3><div class="box-in sw-grid">${colourBox}</div></section></div>` +
@@ -471,6 +488,9 @@
     $('#loadJson').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(importText); };
     $('#loadPasted').onclick = () => importText($('#jsonBox').value);
   }
+
+  // For automated checks and batch printing.
+  window.TBDesign = { sheet: (i) => sheet(cur, cur.variants[i], i), current: () => cur };
 
   bind();
   showTab();

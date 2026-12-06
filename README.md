@@ -39,6 +39,9 @@ fills each bracelet size with as many seeds as fit after the Humanium Metal bead
 are stretch bands made in Small (4.7 cm inside diameter) and Medium (5.2 cm), as on togetherband.org. The studio and draws an A4 landscape spec sheet: seed shapes, seed colours,
 both bracelets with their diameters, an optional red note, and pieces per bracelet.
 
+- The Açaí range comes with the Classic set (round seeds in one colour plus the metal bead):
+  Black, Natural, Goal 13 Green, Goal 17 Blue, Goal 4 Red and Goal 8 Bordeaux. The numbered
+  seed colours follow the UN Goal numbers.
 - Paint seeds by picking a shape and colour, then clicking seeds in the pattern or on a bracelet.
 - "Shuffle a new mix" makes a random multicolour pattern from the ticked colours and shapes.
 - Sizes, seed dimensions and the colour palette are editable under Collection.
