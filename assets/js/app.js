@@ -209,7 +209,7 @@
   const ROPES = TB.SDGS.map(g => ({ c: g.color, t: `Goal ${g.n}` })).concat([{ c: '#2B2D31', t: 'Black' }]);
   function renderVariantsEditor() {
     const box = $('#variants');
-    if (box.contains(document.activeElement) && ['color', 'text', 'textarea'].includes(document.activeElement.type)) return;
+    if (box.contains(document.activeElement) && ['color', 'text'].includes(document.activeElement.type)) return;
     box.innerHTML = current.edition.variants.map((v, i) => `
       <div class="var" data-i="${i}">
         <div class="var-band">${R.bandSVG(v, { noShadow: true })}</div>
@@ -223,7 +223,6 @@
               <label class="sw-custom" title="Custom colour"><input type="color" data-v="rope" value="${v.rope}" aria-label="Custom cord colour"></label></div>
           </div>
           <div class="f"><label for="v-cn-${i}">Colour name in titles (optional)</label><input id="v-cn-${i}" type="text" data-v="colorName" value="${R.esc(v.colorName || '')}" placeholder="e.g. Gold"></div>
-          <div class="f"><label for="v-notes-${i}">Notes on the design sheet (optional)</label><textarea id="v-notes-${i}" rows="2" data-v="notes" placeholder="e.g. Match cord to Pantone 186 C sample">${R.esc(v.notes || '')}</textarea></div>
           ${v.finish === 'painted' ? `<div class="f"><label for="v-paint-${i}">Paint colour</label><div class="color-in"><input id="v-paint-${i}" type="color" data-v="paint" value="${v.paint || v.rope}"></div>
             <button type="button" class="linkbtn" data-vact="matchpaint"${v.paint ? '' : ' disabled'}>${v.paint ? 'Match cord colour' : 'Matches cord colour'}</button></div>` : ''}
           ${v.finish === 'metallic' ? `<div class="f"><label for="v-metal-${i}">Metallic clasp colour</label><div class="color-in"><input id="v-metal-${i}" type="color" data-v="metal" value="${v.metal}"></div></div>` : ''}
@@ -350,7 +349,6 @@
   function scheduleRender() { cancelAnimationFrame(raf); raf = requestAnimationFrame(renderAll); }
   function renderAll() {
     renderPackaging();
-    renderDesigns();
     renderDeck();
     renderCosts();
   }
@@ -379,14 +377,6 @@
     $('#pkExtras').innerHTML = ex;
     $('#pkExtras').hidden = !ex;
     $('#pkVariants').innerHTML = p.edition.variants.map(v => `<figure class="pkv">${R.bandSVG(v)}<figcaption><b>${R.esc(R.variantName(v))}</b><span>${R.esc(R.variantFinish(v))} clasp</span></figcaption></figure>`).join('');
-  }
-
-  function renderDesigns() {
-    const p = current;
-    const vs = p.edition.variants;
-    $('#dsSub').textContent = `${vs.length} design${vs.length === 1 ? '' : 's'} · one A4 landscape sheet per band variant, with a space for ${p.partner} to sign each design off. Add notes to a sheet under Edition & bands.`;
-    $('#dsList').innerHTML = vs.map((v, i) => `<figure class="ds-fig"><div id="ds-${i}">${R.designSheet(p, v, i, vs.length)}</div>` +
-      `<figcaption><span>${R.esc(R.designRef(p, i))} · ${R.esc(R.variantName(v))}</span><button class="btn btn-small" type="button" data-export="#ds-${i}" data-export-name="design-${i + 1}">Export image</button></figcaption></figure>`).join('');
   }
 
   function renderDeck() {
@@ -472,18 +462,9 @@
     requestAnimationFrame(() => R.fitText($('#presentStage')));
   }
 
-  // The deck prints on 16:9 pages, design sheets on A4 landscape.
-  function printPages(pages, size) {
-    let st = $('#pageSize');
-    if (!st) { st = document.createElement('style'); st.id = 'pageSize'; document.head.appendChild(st); }
-    st.textContent = `@media print { @page { size: ${size}; margin: 0; } }`;
-    $('#printDeck').innerHTML = pages.map(h => `<div class="print-page">${h}</div>`).join('');
+  function printDeck() {
+    $('#printDeck').innerHTML = deckList.map(s => `<div class="print-page">${s.html}</div>`).join('');
     setTimeout(() => window.print(), 300);
-  }
-  function printDeck() { printPages(deckList.map(s => s.html), '13.333in 7.5in'); }
-  function printSheets() {
-    const vs = current.edition.variants;
-    printPages(vs.map((v, i) => R.designSheet(current, v, i, vs.length)), 'A4 landscape');
   }
 
   // ---------- export image ----------
@@ -493,14 +474,14 @@
     $('#modal').hidden = false;
     $('#modalClose').focus();
   }
-  async function exportImage(sel, kind) {
+  async function exportImage(sel) {
     const node = $(sel);
     openModal('Export image', '<p class="hint">Rendering…</p>');
     try {
       if (!window.htmlToImage) throw new Error('Image library did not load');
       const url = await window.htmlToImage.toPng(node, { pixelRatio: 2, backgroundColor: '#ffffff', cacheBust: true, filter: n => !(n.classList && n.classList.contains('b3-ctrl')) });
-      const name = `${current.partner.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-togetherband-${kind || 'packaging'}.png`;
-      $('#modalBody').innerHTML = `<img class="export-img" src="${url}" alt="${kind ? 'Product design sheet' : 'Packaging mockup'} for ${R.esc(current.partner)}">` +
+      const name = `${current.partner.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-togetherband-packaging.png`;
+      $('#modalBody').innerHTML = `<img class="export-img" src="${url}" alt="Packaging mockup for ${R.esc(current.partner)}">` +
         (framed ? '<p class="hint">Right-click the image and choose “Save image as…”, or press and hold on a phone.</p>'
           : `<p><a class="btn btn-primary" download="${name}" href="${url}">Download PNG</a></p>`);
     } catch (e) {
@@ -548,7 +529,7 @@
   // ---------- tabs ----------
   function showTab() {
     const t = (location.hash || '#packaging').slice(1);
-    const tab = ['packaging', 'designs', 'deck', 'costs'].includes(t) ? t : 'packaging';
+    const tab = ['packaging', 'deck', 'costs'].includes(t) ? t : 'packaging';
     $$('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== tab; });
     $$('[data-tab]').forEach(a => a.setAttribute('aria-selected', String(a.dataset.tab === tab)));
     requestAnimationFrame(() => R.fitText(document));
@@ -643,8 +624,6 @@
 
     $('#presentBtn').onclick = () => openPresent(0);
     $('#printBtn').onclick = printDeck;
-    $('#printSheets').onclick = printSheets;
-    $('#dsList').addEventListener('click', e => { const b = e.target.closest('[data-export]'); if (b) exportImage(b.dataset.export, b.dataset.exportName); });
     $('#deck').addEventListener('click', e => { const b = e.target.closest('[data-slide]'); if (b) openPresent(Number(b.dataset.slide)); });
     $('#prevSlide').onclick = () => showSlide(presentIdx - 1);
     $('#nextSlide').onclick = () => showSlide(presentIdx + 1);
@@ -659,7 +638,7 @@
     });
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !$('#present').hidden) { /* stay in overlay */ } });
 
-    $$('.tools [data-export]').forEach(b => b.onclick = () => exportImage(b.dataset.export));
+    $$('[data-export]').forEach(b => b.onclick = () => exportImage(b.dataset.export));
     $('#modalClose').onclick = () => { $('#modal').hidden = true; };
     $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').hidden = true; });
     $('#q-units').oninput = renderQuote;

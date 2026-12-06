@@ -21,10 +21,6 @@ python3 -m http.server 8000   # then visit http://localhost:8000
   Clasps: polished and gold are photographed; painted (Humanium Metal lacquered to match
   the cord), rose gold, onyx, rainbow and metallic are
   tinted from the polished photo. Braided uses the Classic photo until a braided shot is added.
-- **Product designs**: one A4 landscape design sheet per band variant: band photo, cord and
-  clasp colours (hex and RGB), materials, Goal, price, packaging (box, bellyband, side-panel label,
-  insert), optional notes, and lines for the client to sign the design off. Export each sheet as a
-  PNG, or Print / save PDF for one sheet per page.
 - **Costs & impact**: volume tiers, packaging cost, donation % and per-band impact
   (trees, CO₂, meals), plus a quick quote for any quantity.
 - **Presentation**: the standard partner deck (mission, impact, materials, product
@@ -33,6 +29,21 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 
 Projects are saved in the browser. Use **Save / load file** to share a project with a
 colleague as a JSON file. The LITGIRLS and Unlock Futures decks are included as sample projects.
+
+## Product Design Studio
+
+`design/` is a separate studio for product spec sheets, starting with the Açaí range
+(from `ACAI_BRACELETS_SPECS`). Each variant is a repeating pattern of seeds (round 0.8 cm,
+square 0.7 cm, cylinder 0.9 cm) in the 17 numbered colours, black, natural or metal. The studio
+fills each bracelet size (Small 4.7 cm, Large 5.7 cm inside diameter) with as many seeds as fit
+after the Humanium Metal bead, and draws an A4 landscape spec sheet: seed shapes, seed colours,
+both bracelets with their diameters, an optional red note, and pieces per bracelet.
+
+- Paint seeds by picking a shape and colour, then clicking seeds in the pattern or on a bracelet.
+- "Shuffle a new mix" makes a random multicolour pattern from the ticked colours and shapes.
+- Sizes, seed dimensions and the colour palette are editable under Collection.
+- Export a sheet as PNG, or print / save every variant as a PDF, one sheet per page.
+- Collections save in the browser; Save / load file shares them as JSON.
 
 ## Files
 
@@ -44,3 +55,5 @@ colleague as a JSON file. The LITGIRLS and Unlock Futures decks are included as 
 - `assets/img/` – photography from the existing partner decks
 - `assets/img/bands/` – product cutouts plus masks (red = cord, green = clasp) used for recolouring
 - `tools/build_band_masks.py` – how the cutouts and masks were made
+- `design/index.html`, `assets/js/design.js`, `assets/css/design.css` – Product Design Studio
+- `assets/img/acai/` – seed photos from the Açaí spec sheets

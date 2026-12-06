@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Togetherband Product Design Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Jost:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/css/studio.css">
+<link rel="stylesheet" href="../assets/css/design.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img class="brand-logo" src="../assets/img/togetherband-sdg-logo.png" alt="#TOGETHERBAND">
+    <span class="brand-sub">Product Design Studio</span>
+  </div>
+  <div class="proj">
+    <label for="colSelect" class="sr">Collection</label>
+    <select id="colSelect"></select>
+    <button class="btn btn-primary" id="newCol" type="button">New collection</button>
+    <button class="btn" id="dupCol" type="button">Duplicate</button>
+    <button class="btn btn-ghost" id="delCol" type="button">Delete</button>
+    <button class="btn btn-ghost" id="dataBtn" type="button">Save / load file</button>
+    <a class="btn btn-ghost" href="../">B2B Studio</a>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="editor" id="editor" aria-label="Design settings">
+
+    <details class="sec" open>
+      <summary>Variants</summary>
+      <div class="vlist" id="vlist"></div>
+      <div class="v-add">
+        <button class="btn btn-small" id="addVar" type="button">New variant</button>
+        <button class="btn btn-small btn-ghost" id="dupVar" type="button">Duplicate</button>
+        <button class="btn btn-small btn-ghost" id="upVar" type="button">Move up</button>
+        <button class="btn btn-small btn-ghost" id="delVar" type="button">Remove</button>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary>Variant</summary>
+      <div class="f-row">
+        <div class="f"><label for="v-name">Variant name</label><input id="v-name" data-v="name" type="text"></div>
+        <div class="f"><label for="v-code">Reference</label><input id="v-code" data-v="code" type="text" spellcheck="false"></div>
+      </div>
+      <div class="f"><span class="lbl">Sizes</span><div class="checks" id="v-sizes"></div></div>
+      <div class="checks"><label><input type="checkbox" data-v="metal"> Humanium Metal bead at the top</label></div>
+      <div class="f"><label for="v-note">Note on the sheet (shown in red)</label><textarea id="v-note" data-v="note" rows="2" placeholder="e.g. Both sizes have natural coloured round seeds"></textarea></div>
+    </details>
+
+    <details class="sec" open>
+      <summary>Seed pattern</summary>
+      <p class="hint">Pick a shape and colour, then click seeds in the pattern below or on the bracelets to paint them. The pattern repeats round each bracelet, starting after the metal bead and going clockwise.</p>
+      <div class="f"><span class="lbl">Shape</span><div class="seg" id="brushShape"></div></div>
+      <div class="f"><span class="lbl">Colour</span><div class="pal" id="brushColour"></div></div>
+      <div class="f"><span class="lbl">Pattern <output id="patCount"></output></span><div class="pat" id="pat"></div></div>
+      <div class="pat-act">
+        <button class="btn btn-small" id="patAdd" type="button">Add seed</button>
+        <button class="btn btn-small btn-ghost" id="patDel" type="button">Remove last</button>
+        <button class="btn btn-small btn-ghost" id="patFill" type="button">Make every seed this</button>
+      </div>
+      <div class="mix">
+        <span class="lbl">Random mix</span>
+        <p class="hint">Tick the colours and shapes to mix, then shuffle. Neighbouring seeds never share a colour.</p>
+        <div class="pal pal-mix" id="mixColours"></div>
+        <div class="checks" id="mixShapes"></div>
+        <div class="checks"><label><input type="checkbox" id="mixNatRound" checked> Natural seeds are always round</label></div>
+        <button class="btn btn-small" id="mixGo" type="button">Shuffle a new mix</button>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>Collection</summary>
+      <div class="f"><label for="c-name">Collection name</label><input id="c-name" data-c="name" type="text"></div>
+      <span class="lbl">Bracelet sizes (inside diameter)</span>
+      <div class="rows" id="sizes"></div>
+      <button class="btn btn-small" id="addSize" type="button">Add size</button>
+      <span class="lbl">Seed shapes</span>
+      <p class="hint">Size is the width across the seed; thickness is how much string one seed takes up. Together they set how many seeds fit each bracelet.</p>
+      <div class="rows" id="shapes"></div>
+      <span class="lbl">Seed colours</span>
+      <div class="rows rows-col" id="colours"></div>
+      <button class="btn btn-small" id="addColour" type="button">Add colour</button>
+    </details>
+
+    <p class="saved" id="savedNote" aria-live="polite"></p>
+  </aside>
+
+  <section class="stage" aria-label="Preview">
+    <nav class="tabs" role="tablist">
+      <a href="#sheet" role="tab" data-tab="sheet">Spec sheet</a>
+      <a href="#all" role="tab" data-tab="all">All variants</a>
+    </nav>
+    <div class="panel" data-panel="sheet">
+      <div class="panel-head">
+        <div><h1 id="sheetTitle"></h1><p class="sub" id="sheetSub"></p></div>
+        <div class="tools">
+          <button class="btn" type="button" id="exportBtn">Export image</button>
+          <button class="btn" type="button" id="printOne" data-standalone>Print this sheet</button>
+        </div>
+      </div>
+      <div class="dsh-wrap" id="sheet"></div>
+    </div>
+    <div class="panel" data-panel="all" hidden>
+      <div class="panel-head">
+        <div><h1>All variants</h1><p class="sub" id="allSub"></p></div>
+        <div class="tools"><button class="btn btn-primary" type="button" id="printAll" data-standalone>Print / save PDF</button></div>
+      </div>
+      <div class="dsh-grid" id="all"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><h2 id="modalTitle"></h2><button class="btn btn-ghost" id="modalClose" type="button">Close</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="print-deck" id="printDeck" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script src="../assets/js/design.js"></script>
+</body>
+</html>
