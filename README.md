@@ -41,7 +41,9 @@ both bracelets with their diameters, an optional red note, and pieces per bracel
 
 - The Açaí range comes with the Classic set (round seeds in one colour plus the metal bead):
   Black, Natural, Goal 13 Green, Goal 17 Blue, Goal 4 Red, Goal 8 Bordeaux, and Multicolour
-  (round seeds in colours 1 to 17 in order, repeating). The numbered
+  (round seeds, each colour 1 to 17 once, with natural seeds spaced evenly between them).
+- A variant can use its pattern once and fill the rest with evenly spaced seeds of one kind.
+  The numbered
   seed colours follow the UN Goal numbers.
 - Paint seeds by picking a shape and colour, then clicking seeds in the pattern or on a bracelet.
 - "Shuffle a new mix" makes a random multicolour pattern from the ticked colours and shapes.

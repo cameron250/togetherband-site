@@ -76,7 +76,7 @@
     for (let i = 3; i < mix.length; i += 4) mix[i] = { s: 'round', c: 'natural' };
     return [newCollection({
       name: 'Amazônia Açaí Range', subtitle: 'Sateré-Mawé', fileName: 'Togetherband-acai-classic-pulseira-spec',
-      classics: 2,
+      classics: 3,
       variants: classicVariants().concat([
         newVariant({ name: 'Multicolour', code: 'ACAI-MIX', note: 'Both sizes have natural coloured round seeds', pattern: mix })
       ])
@@ -87,16 +87,25 @@
   const CLASSICS = [['Black', 'BLK', 'black'], ['Natural', 'NAT', 'natural'], ['Goal 13 Green', 'G13', 'c13'],
     ['Goal 17 Blue', 'G17', 'c17'], ['Goal 4 Red', 'G04', 'c4'], ['Goal 8 Bordeaux', 'G08', 'c8']];
   // Classic Multicolour: every numbered seed colour, round, in order 1–17 clockwise from the metal bead.
-  const classicMix = () => newVariant({ name: 'Classic Multicolour', code: 'ACAI-CL-MIX',
-    note: 'Seeds run in colour order 1 to 17, clockwise from the metal bead, then start again at 1',
+  // Each colour appears once; natural round seeds, spaced evenly, are the only repeats.
+  const MIX_NOTE = 'Colours 1 to 17 each appear once, clockwise from the metal bead. Natural seeds are spaced evenly between them';
+  const classicMix = () => newVariant({ name: 'Classic Multicolour', code: 'ACAI-CL-MIX', note: MIX_NOTE,
+    spacer: { s: 'round', c: 'natural' },
     pattern: ACAI_COLOURS.filter(x => /^c\d+$/.test(x.id)).map(x => ({ s: 'round', c: x.id })) });
   const classicVariants = () => CLASSICS.map(([n, code, c]) => newVariant({ name: 'Classic ' + n, code: 'ACAI-CL-' + code, pattern: [{ s: 'round', c }] })).concat([classicMix()]);
   // Add the Classic set to a saved Açaí range once; the earlier plain Black and Natural become Classic Black and Natural.
   function addClassics(c) {
     if (!/a[cç]a[ií]/i.test(c.name || '')) return c;
+    if (c.classics === 2) {
+      // Classic Multicolour gained evenly spaced natural seeds; update it if it is still as first made.
+      c.classics = 3;
+      const m = c.variants.find(v => v.code === 'ACAI-CL-MIX');
+      if (m && !m.spacer && /^Seeds run in colour order 1 to 17/.test(m.note || '')) { m.spacer = { s: 'round', c: 'natural' }; m.note = MIX_NOTE; }
+      return c;
+    }
     if (c.classics === true) {
       // Saved before Classic Multicolour existed: add it after the last Classic.
-      c.classics = 2;
+      c.classics = 3;
       if (!c.variants.some(v => v.code === 'ACAI-CL-MIX')) {
         const last = c.variants.map(v => /^ACAI-CL-/.test(v.code)).lastIndexOf(true);
         c.variants.splice(last + 1, 0, classicMix());
@@ -104,7 +113,7 @@
       return c;
     }
     if (c.classics) return c;
-    c.classics = 2;
+    c.classics = 3;
     const plain = { 'ACAI-BLK': 'black', 'ACAI-NAT': 'natural' };
     c.variants = c.variants.filter(v => !(plain[v.code] && (v.pattern || []).length === 1 && v.pattern[0].c === plain[v.code] && v.pattern[0].s === 'round'));
     const have = new Set(c.variants.map(v => v.code));
@@ -164,6 +173,8 @@
     let used = 0;
     if (v.metal) { items.push({ s: 'round', c: 'metal', pi: -1, w: 0.8 }); used += 0.8; }
     const pat = v.pattern || [];
+    const sp = v.spacer;
+    if (sp && pat.length) return spaced(c, v, items, used, circ, rc);
     for (let k = 0; pat.length && k < 400; k++) {
       const b = pat[k % pat.length];
       const w = Number(shape(c, b.s).along) || 0.8;
@@ -171,6 +182,9 @@
       items.push({ s: b.s, c: b.c, pi: k % pat.length, w });
       used += w;
     }
+    return place(items, used, circ, rc);
+  }
+  function place(items, used, circ, rc) {
     const gap = items.length ? (circ - used) / items.length : 0;
     let pos = 0;
     items.forEach((it, i) => {
@@ -178,6 +192,27 @@
       it.a = -Math.PI / 2 + pos / rc;
     });
     return items;
+  }
+  /* Pattern used once, with spacer seeds (v.spacer) filling the rest of the string, spread evenly round
+     the whole bracelet: spacer j sits at slot round(T × (j + ½) / k) of the T slots, the metal bead at slot 0. */
+  function spaced(c, v, items, used, circ, rc) {
+    const pat = v.pattern, sp = v.spacer;
+    const wOf = b => Number(shape(c, b.s).along) || 0.8;
+    const base = items.length;
+    let patW = 0, n = 0;
+    for (; n < pat.length; n++) { const w = wOf(pat[n]); if (used + patW + w + GAP * (base + n + 1) > circ) break; patW += w; }
+    let k = 0;
+    const ws = wOf(sp);
+    while (k < 400 && used + patW + ws * (k + 1) + GAP * (base + n + k + 1) <= circ) k++;
+    const T = base + n + k;
+    const slots = new Set();
+    for (let j = 0; j < k; j++) { let x = Math.round(T * (j + 0.5) / k) % T; while (x < base || slots.has(x)) x = (x + 1) % T; slots.add(x); }
+    let pi = 0;
+    for (let x = base; x < T; x++) {
+      if (slots.has(x)) items.push({ s: sp.s, c: sp.c, pi: -2, w: ws });
+      else { const b = pat[pi]; items.push({ s: b.s, c: b.c, pi, w: wOf(b) }); pi++; }
+    }
+    return place(items, used + patW + ws * k, circ, rc);
   }
   const sizesOf = (c, v) => c.sizes.filter(s => (v.sizes || []).includes(s.id));
 
@@ -238,7 +273,7 @@
     const sizes = sizesOf(c, v);
     const ext = Math.max.apply(null, c.sizes.map(s => s.d)) / 2 + 1.05;
     const used = { shapes: [], colours: [] };
-    (v.pattern || []).forEach(b => {
+    (v.pattern || []).concat(v.spacer ? [v.spacer] : []).forEach(b => {
       if (!used.shapes.includes(b.s)) used.shapes.push(b.s);
       if (!used.colours.includes(b.c)) used.colours.push(b.c);
     });
@@ -298,7 +333,10 @@
     $('#brushShape').innerHTML = Object.entries(c.shapes).map(([k, s]) => `<button type="button" data-bs="${k}" aria-pressed="${brush.s === k}">${esc(s.label)}</button>`).join('');
     $('#brushColour').innerHTML = c.colours.concat([METAL]).map(x => `<button type="button" class="pal-b" data-bc="${x.id}" aria-pressed="${brush.c === x.id}" title="${esc(x.name)}">${dot(c, x.id)}<span>${esc(x.name)}</span></button>`).join('');
     $('#pat').innerHTML = (v.pattern || []).map((b, i) => `<button type="button" class="pat-b pat-${b.s}" data-pi="${i}" title="${i + 1}: ${esc(colour(c, b.c).name)} ${esc(shape(c, b.s).label.toLowerCase())}" style="${b.c === 'metal' ? '' : `background:${colour(c, b.c).hex}`}"${b.c === 'metal' ? ' data-metal' : ''}></button>`).join('');
-    $('#patCount').textContent = `· ${(v.pattern || []).length} seed${(v.pattern || []).length === 1 ? '' : 's'}, repeated`;
+    $('#patCount').textContent = `· ${(v.pattern || []).length} seed${(v.pattern || []).length === 1 ? '' : 's'}, ${v.spacer ? 'used once' : 'repeated'}`;
+    $('#spacerOn').checked = !!v.spacer;
+    $('#spacerSw').innerHTML = v.spacer ? `${dot(c, v.spacer.c, 'dot-s')} ${esc(seedWord(c, v.spacer.c))} ${esc(shape(c, v.spacer.s).label.toLowerCase())}` : 'seeds of the chosen shape and colour';
+    $('#spacerSet').hidden = !v.spacer || (v.spacer.c === brush.c && v.spacer.s === brush.s);
     if (!mixSel.colours) mixSel.colours = c.colours.filter(x => /^c\d/.test(x.id)).map(x => x.id);
     $('#mixColours').innerHTML = c.colours.concat([METAL]).map(x => `<button type="button" class="pal-b" data-mc="${x.id}" aria-pressed="${mixSel.colours.includes(x.id)}" title="${esc(x.name)}">${dot(c, x.id)}<span>${esc(x.name)}</span></button>`).join('');
     $('#mixShapes').innerHTML = Object.entries(c.shapes).map(([k, s]) => `<label><input type="checkbox" data-ms="${k}"${mixSel.shapes.includes(k) ? ' checked' : ''}> ${esc(s.label)}</label>`).join('');
@@ -421,6 +459,8 @@
     $('#patAdd').onclick = () => { variant().pattern.push(Object.assign({}, brush)); changed(); };
     $('#patDel').onclick = () => { const p = variant().pattern; if (p.length > 1) { p.pop(); changed(); } };
     $('#patFill').onclick = () => { variant().pattern = [Object.assign({}, brush)]; changed(); };
+    $('#spacerOn').onchange = e => { const v = variant(); if (e.target.checked) v.spacer = Object.assign({}, brush); else delete v.spacer; changed(); };
+    $('#spacerSet').onclick = () => { variant().spacer = Object.assign({}, brush); changed(); };
     $('#mixGo').onclick = () => {
       if (!mixSel.colours.length || !mixSel.shapes.length) { $('#savedNote').textContent = 'Tick at least one colour and one shape to mix.'; return; }
       variant().pattern = mixPattern(mixSel.colours, mixSel.shapes, $('#mixNatRound').checked, Math.floor(Math.random() * 1e9), 48);
@@ -432,7 +472,7 @@
     // Paint seeds straight on the bracelet drawing.
     $('#sheet').addEventListener('click', e => {
       const s = e.target.closest('[data-pi]');
-      if (!s || s.dataset.pi === '-1') return;
+      if (!s || Number(s.dataset.pi) < 0) return;
       variant().pattern[Number(s.dataset.pi)] = Object.assign({}, brush);
       changed();
     });
