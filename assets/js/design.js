@@ -76,7 +76,7 @@
     for (let i = 3; i < mix.length; i += 4) mix[i] = { s: 'round', c: 'natural' };
     return [newCollection({
       name: 'Amazônia Açaí Range', subtitle: 'Sateré-Mawé', fileName: 'Togetherband-acai-classic-pulseira-spec',
-      classics: true,
+      classics: 2,
       variants: classicVariants().concat([
         newVariant({ name: 'Multicolour', code: 'ACAI-MIX', note: 'Both sizes have natural coloured round seeds', pattern: mix })
       ])
@@ -86,11 +86,25 @@
      The numbered seed colours follow the UN Goal numbers (13 green, 17 blue, 4 red, 8 bordeaux). */
   const CLASSICS = [['Black', 'BLK', 'black'], ['Natural', 'NAT', 'natural'], ['Goal 13 Green', 'G13', 'c13'],
     ['Goal 17 Blue', 'G17', 'c17'], ['Goal 4 Red', 'G04', 'c4'], ['Goal 8 Bordeaux', 'G08', 'c8']];
-  const classicVariants = () => CLASSICS.map(([n, code, c]) => newVariant({ name: 'Classic ' + n, code: 'ACAI-CL-' + code, pattern: [{ s: 'round', c }] }));
+  // Classic Multicolour: every numbered seed colour, round, in order 1–17 clockwise from the metal bead.
+  const classicMix = () => newVariant({ name: 'Classic Multicolour', code: 'ACAI-CL-MIX',
+    note: 'Seeds run in colour order 1 to 17, clockwise from the metal bead, then start again at 1',
+    pattern: ACAI_COLOURS.filter(x => /^c\d+$/.test(x.id)).map(x => ({ s: 'round', c: x.id })) });
+  const classicVariants = () => CLASSICS.map(([n, code, c]) => newVariant({ name: 'Classic ' + n, code: 'ACAI-CL-' + code, pattern: [{ s: 'round', c }] })).concat([classicMix()]);
   // Add the Classic set to a saved Açaí range once; the earlier plain Black and Natural become Classic Black and Natural.
   function addClassics(c) {
-    if (c.classics || !/a[cç]a[ií]/i.test(c.name || '')) return c;
-    c.classics = true;
+    if (!/a[cç]a[ií]/i.test(c.name || '')) return c;
+    if (c.classics === true) {
+      // Saved before Classic Multicolour existed: add it after the last Classic.
+      c.classics = 2;
+      if (!c.variants.some(v => v.code === 'ACAI-CL-MIX')) {
+        const last = c.variants.map(v => /^ACAI-CL-/.test(v.code)).lastIndexOf(true);
+        c.variants.splice(last + 1, 0, classicMix());
+      }
+      return c;
+    }
+    if (c.classics) return c;
+    c.classics = 2;
     const plain = { 'ACAI-BLK': 'black', 'ACAI-NAT': 'natural' };
     c.variants = c.variants.filter(v => !(plain[v.code] && (v.pattern || []).length === 1 && v.pattern[0].c === plain[v.code] && v.pattern[0].s === 'round'));
     const have = new Set(c.variants.map(v => v.code));
