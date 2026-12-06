@@ -39,6 +39,9 @@
 .row input[type="number"] { width: 78px; flex: none; }
 .row .unit { font-size: 12px; color: var(--muted); }
 .row-shape { flex-wrap: wrap; }
+.row-sub { flex-wrap: wrap; margin: -2px 0 6px; font-size: 12px; color: var(--muted); }
+.row-sub label { display: inline-flex; align-items: center; gap: 6px; }
+.row-sub input[type="number"] { width: 72px; }
 .row-shape label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .row-l { width: 70px; font-weight: 500; }
 .row-col input[type="color"] { width: 36px; height: 32px; padding: 2px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); flex: none; }
@@ -98,12 +101,13 @@
 .ring-f { margin: 0; display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .ring-f figcaption { display: flex; flex-direction: column; align-items: center; gap: .2cqw; font-size: 1.25cqw; letter-spacing: .04em; }
 .ring-f figcaption b { font-weight: 600; }
+.ring-f figcaption small { font-size: .85cqw; color: #6c6466; letter-spacing: .02em; }
 .ring { width: 100%; height: auto; display: block; }
 .dsh-note { margin: .4cqw auto 0; color: #E30613; text-align: center; font-size: 1.1cqw; letter-spacing: .04em; text-transform: uppercase; max-width: 30cqw; }
 .cnts { margin-top: auto; border-top: .1cqw solid #e2dddc; padding-top: 1cqw; display: flex; flex-direction: column; gap: .6cqw; }
 .cnts h4 { margin: 0; font-weight: 500; font-size: .85cqw; letter-spacing: .12em; color: #6c6466; }
-.cnt-row { display: grid; grid-template-columns: 11cqw minmax(0, 1fr); gap: 1cqw; align-items: baseline; }
-.cnt-h { font-weight: 600; font-size: .95cqw; letter-spacing: .06em; }
+.cnt-row { display: grid; grid-template-columns: 15cqw minmax(0, 1fr); gap: 1cqw; align-items: baseline; }
+.cnt-h { font-weight: 600; font-size: .95cqw; letter-spacing: .06em; white-space: nowrap; }
 .cnt-h span { font-weight: 400; color: #6c6466; letter-spacing: 0; }
 .cnt-l { display: flex; flex-wrap: wrap; gap: .3cqw 1.2cqw; font-size: .82cqw; color: #3b3536; }
 .cnt { display: inline-flex; align-items: center; gap: .35cqw; white-space: nowrap; }

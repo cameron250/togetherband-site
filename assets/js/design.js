@@ -41,13 +41,30 @@
     }
     return out;
   }
+  /* Açaí bands are stretch bands. togetherband.org lists Small 4.7 cm, Medium 5.2 cm and Large 5.7 cm
+     inside diameters; each new size covers two of those. fits = the range it covers, d = the inside
+     diameter it is strung at (sets the seed count and drawing). */
+  const defaultSizes = () => [
+    { id: 'sm', label: 'Small–Medium', d: 4.95, fits: [4.7, 5.2] },
+    { id: 'ml', label: 'Medium–Large', d: 5.45, fits: [5.2, 5.7] }
+  ];
+  // Collections saved with the earlier Small 4.7 / Large 5.7 sizes move to the two new sizes.
+  function migrate(c) {
+    const ids = (c.sizes || []).map(s => s.id + ':' + s.d).join(',');
+    if (ids !== 's:4.7,l:5.7') return c;
+    const map = { s: 'sm', l: 'ml' };
+    c.sizes = defaultSizes();
+    (c.variants || []).forEach(v => { v.sizes = (v.sizes || []).map(id => map[id] || id); });
+    return c;
+  }
+  const fitsTxt = s => s.fits && s.fits.length === 2 ? `${s.fits[0]}–${s.fits[1]}` : String(s.d);
   function newVariant(o) {
-    return Object.assign({ id: uid(), name: 'New variant', code: '', note: '', metal: true, sizes: ['s', 'l'], pattern: [{ s: 'round', c: 'natural' }] }, o || {});
+    return Object.assign({ id: uid(), name: 'New variant', code: '', note: '', metal: true, sizes: ['sm', 'ml'], pattern: [{ s: 'round', c: 'natural' }] }, o || {});
   }
   function newCollection(o) {
     return Object.assign({
       id: uid(), updated: Date.now(), name: 'New collection',
-      sizes: [{ id: 's', label: 'Small', d: 4.7 }, { id: 'l', label: 'Large', d: 5.7 }],
+      sizes: defaultSizes(),
       shapes: SHAPES(), colours: ACAI_COLOURS.map(c => Object.assign({}, c)),
       variants: [newVariant({ name: 'Natural', code: 'NAT', pattern: [{ s: 'round', c: 'natural' }] })], active: 0
     }, o || {});
@@ -76,7 +93,7 @@
     try {
       const d = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (d && Array.isArray(d.cols) && d.cols.length) {
-        const list = d.cols.map(c => newCollection(c));
+        const list = d.cols.map(c => migrate(newCollection(c)));
         const i = list.findIndex(c => c.id === d.current);
         if (i > 0) list.unshift(list.splice(i, 1)[0]);
         return list;
@@ -149,7 +166,7 @@
       return seedSVG(c, it, Math.cos(it.a) * rc, Math.sin(it.a) * rc, it.a * 180 / Math.PI - 90, mid);
     }).join('');
     const k = r0 * 0.97 / Math.SQRT2;
-    const lab = `${size.d} CM`;
+    const lab = `${fitsTxt(size)} CM`;
     return `<svg class="ring" viewBox="${-ext} ${-ext} ${ext * 2} ${ext * 2}" role="img" aria-label="${esc(size.label)} bracelet, ${esc(lab)} inside diameter">` +
       `<defs>${metalDefs(mid)}<marker id="${aid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1EA7DB"/></marker></defs>` +
       `<circle r="${r0}" fill="none" stroke="#7FD0EC" stroke-width=".025"/>` +
@@ -213,7 +230,7 @@
       `<section class="box"><h3>SEED SHAPE:</h3><div class="box-in sh-list sh-n${shapesShown.length}">${shapeBox || '<p class="dsh-empty">No seeds yet</p>'}</div></section>` +
       `<section class="box"><h3>SEED COLOURS:</h3><div class="box-in sw-grid">${colourBox}</div></section></div>` +
       `<div class="dsh-main"><div class="rings" style="--n:${Math.max(1, sizes.length)}">` +
-      sizes.map(s => `<figure class="ring-f"><figcaption><b>${esc(s.label.toUpperCase())}</b><span>DIAMETER: ${esc(cm(s.d))}</span></figcaption>${ringSVG(c, v, s, ext)}</figure>`).join('') + `</div>` +
+      sizes.map(s => `<figure class="ring-f"><figcaption><b>${esc(s.label.toUpperCase())}</b><span>DIAMETER: ${esc(fitsTxt(s))} CM</span>${s.fits ? `<small>Strung at ${esc(cm(s.d).toLowerCase())}</small>` : ''}</figcaption>${ringSVG(c, v, s, ext)}</figure>`).join('') + `</div>` +
       (v.note ? `<p class="dsh-note">${esc(v.note).replace(/\n/g, '<br>')}</p>` : '') +
       (lays.length ? `<div class="cnts"><h4>PIECES PER BRACELET</h4>${counts}</div>` : '') +
       `</div></div></div></div>`;
@@ -236,7 +253,7 @@
       if (el.type === 'checkbox') el.checked = !!val; else el.value = val == null ? '' : val;
     });
     $$('[data-c]').forEach(el => { if (el !== document.activeElement) el.value = c[el.dataset.c] || ''; });
-    $('#v-sizes').innerHTML = c.sizes.map(s => `<label><input type="checkbox" data-size="${s.id}"${(v.sizes || []).includes(s.id) ? ' checked' : ''}> ${esc(s.label)} (${s.d} cm)</label>`).join('');
+    $('#v-sizes').innerHTML = c.sizes.map(s => `<label><input type="checkbox" data-size="${s.id}"${(v.sizes || []).includes(s.id) ? ' checked' : ''}> ${esc(s.label)} (${esc(fitsTxt(s))} cm)</label>`).join('');
     $('#brushShape').innerHTML = Object.entries(c.shapes).map(([k, s]) => `<button type="button" data-bs="${k}" aria-pressed="${brush.s === k}">${esc(s.label)}</button>`).join('');
     $('#brushColour').innerHTML = c.colours.concat([METAL]).map(x => `<button type="button" class="pal-b" data-bc="${x.id}" aria-pressed="${brush.c === x.id}" title="${esc(x.name)}">${dot(c, x.id)}<span>${esc(x.name)}</span></button>`).join('');
     $('#pat').innerHTML = (v.pattern || []).map((b, i) => `<button type="button" class="pat-b pat-${b.s}" data-pi="${i}" title="${i + 1}: ${esc(colour(c, b.c).name)} ${esc(shape(c, b.s).label.toLowerCase())}" style="${b.c === 'metal' ? '' : `background:${colour(c, b.c).hex}`}"${b.c === 'metal' ? ' data-metal' : ''}></button>`).join('');
@@ -251,8 +268,11 @@
     const focusIn = el => el.contains(document.activeElement);
     if (!focusIn($('#sizes'))) $('#sizes').innerHTML = c.sizes.map((s, i) => `<div class="row" data-si="${i}">
       <input type="text" data-sf="label" value="${esc(s.label)}" aria-label="Size name">
-      <input type="number" data-sf="d" value="${s.d}" min="2" max="12" step="0.1" aria-label="${esc(s.label)} inside diameter in cm"><span class="unit">cm</span>
-      <button type="button" class="linkbtn" data-sdel${c.sizes.length < 2 ? ' disabled' : ''}>Remove</button></div>`).join('');
+      <button type="button" class="linkbtn" data-sdel${c.sizes.length < 2 ? ' disabled' : ''}>Remove</button></div>
+      <div class="row row-sub" data-si="${i}">
+      <label>Fits <input type="number" data-sf="f0" value="${s.fits ? s.fits[0] : ''}" min="2" max="12" step="0.05" aria-label="${esc(s.label)} smallest inside diameter in cm"></label>–
+      <input type="number" data-sf="f1" value="${s.fits ? s.fits[1] : ''}" min="2" max="12" step="0.05" aria-label="${esc(s.label)} largest inside diameter in cm"><span class="unit">cm</span>
+      <label>Strung at <input type="number" data-sf="d" value="${s.d}" min="2" max="12" step="0.05" aria-label="${esc(s.label)} inside diameter it is strung at, in cm"></label><span class="unit">cm</span></div>`).join('');
     if (!focusIn($('#shapes'))) $('#shapes').innerHTML = Object.entries(c.shapes).map(([k, s]) => `<div class="row row-shape" data-sk="${k}">
       <span class="row-l">${esc(s.label)}</span>
       <label>Size <input type="number" data-hf="size" value="${s.size}" min="0.2" max="3" step="0.05"></label>
@@ -302,7 +322,14 @@
     const sr = t.closest('[data-si]');
     if (sr && t.dataset.sf) {
       const s = c.sizes[Number(sr.dataset.si)];
-      if (t.dataset.sf === 'd') { const n = Number(t.value); if (!(n >= 2 && n <= 12)) return; s.d = n; } else s.label = t.value;
+      if (t.dataset.sf === 'label') s.label = t.value;
+      else {
+        const n = Number(t.value);
+        if (t.value === '' && t.dataset.sf !== 'd') delete s.fits;
+        else if (!(n >= 2 && n <= 12)) return;
+        else if (t.dataset.sf === 'd') s.d = n;
+        else { s.fits = s.fits || [s.d, s.d]; s.fits[t.dataset.sf === 'f0' ? 0 : 1] = n; }
+      }
       return changed(true);
     }
     const hr = t.closest('[data-sk]');
@@ -358,7 +385,7 @@
       variant().pattern = mixPattern(mixSel.colours, mixSel.shapes, $('#mixNatRound').checked, Math.floor(Math.random() * 1e9), 48);
       changed();
     };
-    $('#addSize').onclick = () => { const id = uid(); const last = cur.sizes[cur.sizes.length - 1]; cur.sizes.push({ id, label: 'Size ' + (cur.sizes.length + 1), d: Math.round(((last ? last.d : 5) + 0.5) * 10) / 10 }); $('#sizes').innerHTML = ''; changed(); };
+    $('#addSize').onclick = () => { const id = uid(); const last = cur.sizes[cur.sizes.length - 1]; const d = Math.round(((last ? last.d : 5) + 0.5) * 100) / 100; cur.sizes.push({ id, label: 'Size ' + (cur.sizes.length + 1), d, fits: [Math.round((d - 0.25) * 100) / 100, Math.round((d + 0.25) * 100) / 100] }); $('#sizes').innerHTML = ''; changed(); };
     $('#addColour').onclick = () => { const n = cur.colours.filter(x => /^c\d/.test(x.id)).length + 1; cur.colours.push({ id: 'c' + uid(), name: String(n), hex: '#888888' }); $('#colours').innerHTML = ''; changed(); };
 
     // Paint seeds straight on the bracelet drawing.

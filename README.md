@@ -35,8 +35,10 @@ colleague as a JSON file. The LITGIRLS and Unlock Futures decks are included as 
 `design/` is a separate studio for product spec sheets, starting with the Açaí range
 (from `ACAI_BRACELETS_SPECS`). Each variant is a repeating pattern of seeds (round 0.8 cm,
 square 0.7 cm, cylinder 0.9 cm) in the 17 numbered colours, black, natural or metal. The studio
-fills each bracelet size (Small 4.7 cm, Large 5.7 cm inside diameter) with as many seeds as fit
-after the Humanium Metal bead, and draws an A4 landscape spec sheet: seed shapes, seed colours,
+fills each bracelet size with as many seeds as fit after the Humanium Metal bead. The Açaí bands
+are stretch bands made in two sizes: Small–Medium (fits 4.7–5.2 cm, strung at 4.95 cm) and
+Medium–Large (fits 5.2–5.7 cm, strung at 5.45 cm), from togetherband.org's Small 4.7 / Medium 5.2 /
+Large 5.7 cm inside diameters. The studio and draws an A4 landscape spec sheet: seed shapes, seed colours,
 both bracelets with their diameters, an optional red note, and pieces per bracelet.
 
 - Paint seeds by picking a shape and colour, then clicking seeds in the pattern or on a bracelet.
