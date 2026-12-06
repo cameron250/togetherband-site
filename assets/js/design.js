@@ -75,7 +75,7 @@
     const mix = mixPattern(brights, ['square', 'cylinder'], true, 20251, 48);
     for (let i = 3; i < mix.length; i += 4) mix[i] = { s: 'round', c: 'natural' };
     return [newCollection({
-      name: 'Amazônia Açaí Range', subtitle: 'Sateré-Mawé',
+      name: 'Amazônia Açaí Range', subtitle: 'Sateré-Mawé', fileName: 'Togetherband-acai-classic-pulseira-spec',
       classics: true,
       variants: classicVariants().concat([
         newVariant({ name: 'Multicolour', code: 'ACAI-MIX', note: 'Both sizes have natural coloured round seeds', pattern: mix })
@@ -105,6 +105,7 @@
     // Spelling corrections: Amazônia (as on togetherband.org) and Sateré-Mawé.
     if (c.name === 'Amazonia Açaí Range') c.name = 'Amazônia Açaí Range';
     if (c.subtitle === 'Sataré-Mawé') c.subtitle = 'Sateré-Mawé';
+    if (c.name === 'Amazônia Açaí Range' && !c.fileName) c.fileName = 'Togetherband-acai-classic-pulseira-spec';
     return c;
   }
 
@@ -452,8 +453,13 @@
     $$('[data-tab]').forEach(a => a.setAttribute('aria-selected', String(a.dataset.tab === tab)));
   }
 
+  // Document title while printing: browsers offer it as the PDF file name.
+  const fileBase = () => (cur.fileName || '').trim() || `Togetherband-${slug(cur.name)}-spec`;
   function printSheets(idx) {
     $('#printDeck').innerHTML = idx.map(i => `<div class="print-page">${sheet(cur, cur.variants[i], i)}</div>`).join('');
+    const title = document.title;
+    document.title = idx.length === 1 ? `${fileBase()}-${slug(cur.variants[idx[0]].name.replace(/^classic /i, ''))}` : fileBase();
+    window.addEventListener('afterprint', () => { document.title = title; }, { once: true });
     setTimeout(() => window.print(), 300);
   }
   function openModal(title, html) { $('#modalTitle').textContent = title; $('#modalBody').innerHTML = html; $('#modal').hidden = false; $('#modalClose').focus(); }
@@ -463,7 +469,7 @@
     try {
       if (!window.htmlToImage) throw new Error('Image library did not load');
       const url = await window.htmlToImage.toPng($('#sheet .dsh'), { pixelRatio: 2.5, backgroundColor: '#ffffff', cacheBust: true });
-      const name = `${slug(cur.name)}-${slug(variant().name)}-spec.png`;
+      const name = `${fileBase()}-${slug(variant().name.replace(/^classic /i, ''))}.png`;
       $('#modalBody').innerHTML = `<img class="export-img" src="${url}" alt="Spec sheet for ${esc(variant().name)}">` +
         (framed ? '<p class="hint">Right-click the image and choose “Save image as…”, or press and hold on a phone.</p>' : `<p><a class="btn btn-primary" download="${name}" href="${url}">Download PNG</a></p>`);
     } catch (e) {
