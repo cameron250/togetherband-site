@@ -75,7 +75,7 @@
     const mix = mixPattern(brights, ['square', 'cylinder'], true, 20251, 48);
     for (let i = 3; i < mix.length; i += 4) mix[i] = { s: 'round', c: 'natural' };
     return [newCollection({
-      name: 'Açaí range',
+      name: 'Amazonia Açaí Range', subtitle: 'Sataré-Mawé',
       classics: true,
       variants: classicVariants().concat([
         newVariant({ name: 'Multicolour', code: 'ACAI-MIX', note: 'Both sizes have natural coloured round seeds', pattern: mix })
@@ -99,6 +99,12 @@
     return c;
   }
 
+  // The range was renamed: a saved collection still called "Açaí range" takes the new name and subtitle.
+  function rename(c) {
+    if (/^a[cç]a[ií] range$/i.test((c.name || '').trim()) && !c.subtitle) { c.name = 'Amazonia Açaí Range'; c.subtitle = 'Sataré-Mawé'; }
+    return c;
+  }
+
   // ---------- state ----------
   let cols = load();
   let cur = cols[0];
@@ -108,7 +114,7 @@
     try {
       const d = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (d && Array.isArray(d.cols) && d.cols.length) {
-        const list = d.cols.map(c => addClassics(migrate(newCollection(c))));
+        const list = d.cols.map(c => rename(addClassics(migrate(newCollection(c)))));
         const i = list.findIndex(c => c.id === d.current);
         if (i > 0) list.unshift(list.splice(i, 1)[0]);
         return list;
@@ -241,7 +247,7 @@
     }).join('');
     const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     return `<div class="dsh"><div class="dsh-in">` +
-      `<header class="dsh-head"><div class="dsh-brand"><img src="${IMG}togetherband-sdg-logo.png" alt="#TOGETHERBAND"><span>${esc((c.name || '').toUpperCase())}</span></div>` +
+      `<header class="dsh-head"><div class="dsh-brand"><img src="${IMG}togetherband-sdg-logo.png" alt="#TOGETHERBAND"><span>${esc((c.name || '').toUpperCase())}</span>${(c.subtitle || '').trim() ? `<span class="dsh-sub">${esc(c.subtitle.trim().toUpperCase())}</span>` : ''}</div>` +
       `<div class="dsh-meta"><b>${esc((v.name || '').toUpperCase())}</b><span>${v.code ? 'Ref ' + esc(v.code) + ' · ' : ''}${date}</span></div></header>` +
       `<div class="dsh-body"><div class="dsh-side">` +
       `<section class="box"><h3>SEED SHAPE:</h3><div class="box-in sh-list sh-n${shapesShown.length}">${shapeBox || '<p class="dsh-empty">No seeds yet</p>'}</div></section>` +

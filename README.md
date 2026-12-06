@@ -32,7 +32,7 @@ colleague as a JSON file. The LITGIRLS and Unlock Futures decks are included as 
 
 ## Product Design Studio
 
-`design/` is a separate studio for product spec sheets, starting with the Açaí range
+`design/` is a separate studio for product spec sheets, starting with the Amazonia Açaí Range | Sataré-Mawé
 (from `ACAI_BRACELETS_SPECS`). Each variant is a repeating pattern of seeds (round 0.8 cm,
 square 0.7 cm, cylinder 0.9 cm) in the 17 numbered colours, black, natural or metal. The studio
 fills each bracelet size with as many seeds as fit after the Humanium Metal bead. The Açaí bands

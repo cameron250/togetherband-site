@@ -69,6 +69,7 @@
 .dsh-brand { display: flex; align-items: center; }
 .dsh-brand img { height: 1.7cqw; width: auto; display: block; padding-right: 1.4cqw; border-right: .1cqw solid #1b1718; }
 .dsh-brand span { padding-left: 1.4cqw; font-size: 1.3cqw; letter-spacing: .08em; }
+.dsh-brand .dsh-sub { margin-left: 1.4cqw; border-left: .1cqw solid #1b1718; }
 .dsh-meta { display: flex; flex-direction: column; align-items: flex-end; gap: .3cqw; text-align: right; }
 .dsh-meta b { font-weight: 600; font-size: 1.3cqw; letter-spacing: .06em; }
 .dsh-meta span { font-size: .9cqw; color: #6c6466; }
